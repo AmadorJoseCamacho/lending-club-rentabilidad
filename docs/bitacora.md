@@ -1,0 +1,33 @@
+# Bitácora
+
+## 2026-12-24
+
+- Bronze guarda todo como texto para conservar el dato original. Los tipos se
+  asignan en silver.
+- La carga usa `copy into`, que toma solo los archivos nuevos. Correrla dos
+  veces no duplica datos.
+- Aprobados y rechazados no se cruzan fila a fila: no existe un ID de persona.
+- La rentabilidad se mide solo con préstamos terminados.
+- Aprobados trae 33 filas que no son préstamos, sino textos con totales. Se
+  excluyen en silver.
+
+  ## 2026-12-25
+
+**Préstamos aprobados**
+- Pasan a silver 42 de las 151 columnas. El resto está casi vacío, no tiene datos
+  antes de 2015, repite información o se relaciona poco con las pérdidas.
+- De los préstamos terminados se pagó el 80%. Uno perdido cuesta $7.459 y uno
+  pagado deja $2.327: la ganancia total es de 2,58 por cada 100 dólares prestados.
+- 4.537 préstamos figuran al día, pero ya devolvieron todo el capital. Se clasifican
+  como pagados.
+
+**Solicitudes rechazadas**
+- Pasan a silver 4 de las 9 columnas.
+- `employment_length` se descarta aunque está casi completa: `< 1 year` salta de 29%
+  a 83,5% entre 2009 y 2011, lo que apunta a un cambio en el registro.
+- Una fila se cargó con las columnas corridas por unas comillas en el texto. Se
+  corrigió en la carga con la opción `escape`.
+
+**Modelo**
+- Aprobados y rechazados serán dos tablas de hechos, porque una fila significa algo
+  distinto en cada una. Comparten las dimensiones de fecha y estado.
