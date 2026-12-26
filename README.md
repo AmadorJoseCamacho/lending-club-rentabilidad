@@ -1,5 +1,8 @@
 # ¿Es rentable prestar dinero? Análisis de préstamos de Lending Club
 
+> **Estado:** en construcción. Listos: bronze, análisis exploratorio y silver.
+> Sigue: gold.
+
 ## El encargo
 
 Lending Club es una plataforma de EE. UU. que conecta a personas que piden
@@ -38,11 +41,17 @@ pagan compensa lo que se pierde con los que no?
 - Sí comparten fecha, estado y monto. La antigüedad laboral también está en ambos,
   pero en rechazados no es confiable.
 
+## Decisiones de carga
+
+- **Bronze:** `copy into`, que carga solo los archivos nuevos.
+- **Silver, rechazados:** `insert overwrite`. La fuente no trae un ID, así que se
+  reemplaza la tabla completa y no se generan duplicados.
+- **Silver, aprobados:** `merge into` por `id_prestamo`. Actualiza los préstamos que
+  ya existen y agrega los nuevos.
+
 ## Limitaciones
 
 - No se puede saber si una persona rechazada fue aprobada después.
 - La fecha de aprobados es la del préstamo y la de rechazados es la de la
   solicitud, así que el porcentaje de aprobación mensual es aproximado.
 
-  > **Estado:** en construcción. Listos: carga a bronze y análisis exploratorio.
-> Sigue: silver.

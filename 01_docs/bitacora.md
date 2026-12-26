@@ -11,7 +11,7 @@
 - Aprobados trae 33 filas que no son préstamos, sino textos con totales. Se
   excluyen en silver.
 
-  ## 2026-12-25
+## 2026-12-25
 
 **Préstamos aprobados**
 - Pasan a silver 42 de las 151 columnas. El resto está casi vacío, no tiene datos
@@ -31,3 +31,15 @@
 **Modelo**
 - Aprobados y rechazados serán dos tablas de hechos, porque una fila significa algo
   distinto en cada una. Comparten las dimensiones de fecha y estado.
+
+## 2026-12-26
+
+- Silver queda cargada y validada: 2.260.668 préstamos aprobados y 27.648.741
+  solicitudes rechazadas.
+- Aprobados se carga con `merge` por `id_prestamo`. Repetir la carga no duplica
+  filas ni cambia los totales.
+- Rechazados se carga con `insert overwrite`, porque la fuente no trae un ID.
+- Los montos usan `decimal` y no `double`, para que los totales sean exactos.
+- Los préstamos terminados dejan una ganancia de 512,8 millones de dólares. El
+  análisis exploratorio daba 500,8 porque los 4.537 préstamos que ya devolvieron el
+  capital todavía contaban como vigentes.
