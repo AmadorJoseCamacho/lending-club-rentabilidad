@@ -43,3 +43,16 @@
 - Los préstamos terminados dejan una ganancia de 512,8 millones de dólares. El
   análisis exploratorio daba 500,8 porque los 4.537 préstamos que ya devolvieron el
   capital todavía contaban como vigentes.
+
+  ## 2026-12-28
+
+- Se corrige la regla de `resultado`: todo préstamo sin capital pendiente cuenta como
+  pagado, salvo los dados por perdidos. Antes solo se aplicaba a los que figuraban al
+  día y dejaba fuera 168 préstamos en gracia o atrasados.
+- La ganancia de los préstamos terminados pasa de 512,8 a 513,4 millones de dólares.
+- Gold tiene seis dimensiones. Los campos con pocos valores se agrupan por tema.
+- La antigüedad laboral se guarda como número, para promediar, y como texto, para
+  mostrar.
+- `dim_ubicacion` agrega nombre, región y población, que no vienen en la fuente.
+- Las solicitudes sin estado apuntan a una fila `Sin dato`, para no perderlas al unir
+  las tablas.
