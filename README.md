@@ -1,7 +1,7 @@
 # ¿Es rentable prestar dinero? Análisis de préstamos de Lending Club
 
-> **Estado:** en construcción. Listos: bronze, análisis exploratorio, silver y gold.
-> Sigue: la capa semántica.
+> **Estado:** en construcción. Listos: bronze, análisis exploratorio, silver, gold y
+> capa semántica. Sigue: el job que actualiza los datos.
 
 ## El encargo
 
@@ -56,6 +56,8 @@ pagan compensa lo que se pierde con los que no?
   fuente no trae un ID. Solo agrega lo que falta, aunque llegue atrasado.
 - **Liquid clustering por fecha** en las dos tablas de hechos. Con menos de 100 MB cada
   una casi no cambia la velocidad: queda preparado para cuando crezcan.
+- **Semántica:** vistas, que no guardan datos y siempre muestran lo último de gold. Los
+  resúmenes se calculan en unos 3 segundos, así que no hizo falta materializarlos.
 
 ## Modelo de datos
 
@@ -82,6 +84,18 @@ Dos tablas de hechos que comparten las dimensiones de fecha y ubicación:
 - **La población es la del Censo 2010 de EE. UU.** Permite comparar préstamos por
   habitante, porque los estados más poblados suelen tener más préstamos.
 
+## Capa semántica
+
+| Vista | Una fila por | Responde |
+|---|---|---|
+| `v_prestamos` | Préstamo | Es la base de las dos siguientes y permite ver el detalle |
+| `v_rentabilidad` | Mes, nota, motivo y rango de ingreso | Preguntas 1 a 6 |
+| `v_cartera_vigente` | Mes, nota y situación de pago | Pregunta 7 |
+| `v_aprobacion` | Mes y estado | Pregunta 8 |
+
+- **Las vistas entregan cantidades y sumas, no porcentajes.** Los porcentajes se calculan
+  al final, para que sean correctos con cualquier filtro.
+
 ## Limitaciones
 
 - No se puede saber si una persona rechazada fue aprobada después.
@@ -90,3 +104,6 @@ Dos tablas de hechos que comparten las dimensiones de fecha y ubicación:
 - La antigüedad laboral llega hasta "10 años o más", así que su promedio es menor que
   el real.
 - La población es de un solo año, 2010, aunque los préstamos van de 2007 a 2018.
+- Los préstamos de 2015 a 2018 no se pueden comparar con los anteriores, porque muchos
+  siguen vigentes: de los de 2018 terminó solo el 11,6%. Los que ya terminaron fallaron
+  pronto o se pagaron antes de tiempo, y por eso su ganancia se ve más baja.
