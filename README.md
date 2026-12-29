@@ -51,7 +51,7 @@ pagan compensa lo que se pierde con los que no?
 - **Gold, dimensiones:** `merge into`, para que cada fila conserve su clave entre
   cargas. `dim_fecha` usa `insert overwrite`, porque su clave se calcula de la fecha.
 
-  ## Modelo de datos
+## Modelo de datos
 
 Dos tablas de hechos que comparten las dimensiones de fecha y ubicación:
 
