@@ -66,3 +66,12 @@
 - `fact_rechazos` se carga con `merge` comparando cuatro columnas. Se descartó cargar
   desde la última fecha, porque dejaba fuera las solicitudes que llegaran atrasadas.
 - El clustering se eligió por la columna que más se filtra, la fecha.
+- La capa semántica queda con cuatro vistas. Sus totales cuadran con gold.
+- `v_rentabilidad` se resume por mes y no por año, para poder revisar si hay
+  estacionalidad.
+- Los años recientes parecen dar pérdida porque muchos de sus préstamos siguen vigentes.
+  La vista cuenta también los otorgados, para mostrar qué parte de cada mes ya terminó.
+- `v_aprobacion` resume cada tabla de hechos por separado y después las apila. Unirlas
+  con un `join` multiplicaría las filas.
+- A la fecha de corte faltan por devolver 9.510 millones de dólares. El 4% ya tiene
+  algún atraso.
