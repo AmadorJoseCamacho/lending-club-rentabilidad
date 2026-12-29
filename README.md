@@ -1,7 +1,7 @@
 # ¿Es rentable prestar dinero? Análisis de préstamos de Lending Club
 
-> **Estado:** en construcción. Listos: bronze, análisis exploratorio, silver y las
-> dimensiones de gold. Sigue: las tablas de hechos.
+> **Estado:** en construcción. Listos: bronze, análisis exploratorio, silver y gold.
+> Sigue: la capa semántica.
 
 ## El encargo
 
@@ -44,12 +44,18 @@ pagan compensa lo que se pierde con los que no?
 ## Decisiones de carga
 
 - **Bronze:** `copy into`, que carga solo los archivos nuevos.
-- **Silver, rechazados:** `insert overwrite`. La fuente no trae un ID, así que se
-  reemplaza la tabla completa y no se generan duplicados.
+- **Silver, rechazados:** `insert overwrite`. La fuente es estática y se carga completa,
+  así que se reemplaza la tabla y no se generan duplicados.
 - **Silver, aprobados:** `merge into` por `id_prestamo`. Actualiza los préstamos que
   ya existen y agrega los nuevos.
 - **Gold, dimensiones:** `merge into`, para que cada fila conserve su clave entre
   cargas. `dim_fecha` usa `insert overwrite`, porque su clave se calcula de la fecha.
+- **Gold, `fact_prestamos`:** `merge into` por `id_prestamo`. Un préstamo cambia con el
+  tiempo, así que se actualiza si ya existe.
+- **Gold, `fact_rechazos`:** `merge into` por fecha, ubicación, monto y dti, porque la
+  fuente no trae un ID. Solo agrega lo que falta, aunque llegue atrasado.
+- **Liquid clustering por fecha** en las dos tablas de hechos. Con menos de 100 MB cada
+  una casi no cambia la velocidad: queda preparado para cuando crezcan.
 
 ## Modelo de datos
 
