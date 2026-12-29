@@ -43,3 +43,26 @@
 - Los préstamos terminados dejan una ganancia de 512,8 millones de dólares. El
   análisis exploratorio daba 500,8 porque los 4.537 préstamos que ya devolvieron el
   capital todavía contaban como vigentes.
+
+## 2026-12-28
+
+- Se corrige la regla de `resultado`: todo préstamo sin capital pendiente cuenta como
+  pagado, salvo los dados por perdidos. Antes solo se aplicaba a los que figuraban al
+  día y dejaba fuera 168 préstamos en gracia o atrasados.
+- La ganancia de los préstamos terminados pasa de 512,8 a 513,4 millones de dólares.
+- Gold tiene seis dimensiones. Los campos con pocos valores se agrupan por tema.
+- La antigüedad laboral se guarda como número, para promediar, y como texto, para
+  mostrar.
+- `dim_ubicacion` agrega nombre, región y población, que no vienen en la fuente.
+- Las solicitudes sin estado apuntan a una fila `Sin dato`, para no perderlas al unir
+  las tablas.
+
+## 2026-12-29
+
+- Gold queda completa: `fact_prestamos` con 2.260.668 filas y `fact_rechazos` con
+  27.648.741. Las dos cuadran con silver.
+- `fact_prestamos` incluye también métricas del cliente que las preguntas no usan, como
+  la cantidad de hipotecas, para permitir otros análisis.
+- `fact_rechazos` se carga con `merge` comparando cuatro columnas. Se descartó cargar
+  desde la última fecha, porque dejaba fuera las solicitudes que llegaran atrasadas.
+- El clustering se eligió por la columna que más se filtra, la fecha.

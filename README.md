@@ -1,7 +1,7 @@
 # ¿Es rentable prestar dinero? Análisis de préstamos de Lending Club
 
-> **Estado:** en construcción. Listos: bronze, análisis exploratorio y silver.
-> Sigue: gold.
+> **Estado:** en construcción. Listos: bronze, análisis exploratorio, silver y gold.
+> Sigue: la capa semántica.
 
 ## El encargo
 
@@ -44,14 +44,49 @@ pagan compensa lo que se pierde con los que no?
 ## Decisiones de carga
 
 - **Bronze:** `copy into`, que carga solo los archivos nuevos.
-- **Silver, rechazados:** `insert overwrite`. La fuente no trae un ID, así que se
-  reemplaza la tabla completa y no se generan duplicados.
+- **Silver, rechazados:** `insert overwrite`. La fuente es estática y se carga completa,
+  así que se reemplaza la tabla y no se generan duplicados.
 - **Silver, aprobados:** `merge into` por `id_prestamo`. Actualiza los préstamos que
   ya existen y agrega los nuevos.
+- **Gold, dimensiones:** `merge into`, para que cada fila conserve su clave entre
+  cargas. `dim_fecha` usa `insert overwrite`, porque su clave se calcula de la fecha.
+- **Gold, `fact_prestamos`:** `merge into` por `id_prestamo`. Un préstamo cambia con el
+  tiempo, así que se actualiza si ya existe.
+- **Gold, `fact_rechazos`:** `merge into` por fecha, ubicación, monto y dti, porque la
+  fuente no trae un ID. Solo agrega lo que falta, aunque llegue atrasado.
+- **Liquid clustering por fecha** en las dos tablas de hechos. Con menos de 100 MB cada
+  una casi no cambia la velocidad: queda preparado para cuando crezcan.
+
+## Modelo de datos
+
+Dos tablas de hechos que comparten las dimensiones de fecha y ubicación:
+
+- `fact_prestamos`: una fila por préstamo aprobado.
+- `fact_rechazos`: una fila por solicitud rechazada.
+
+| Dimensión | Contenido | Por qué |
+|---|---|---|
+| `dim_fecha` | Año, trimestre y mes | La comparten las dos tablas de hechos |
+| `dim_ubicacion` | Estado, región y población | La comparten las dos tablas de hechos |
+| `dim_riesgo` | Nota y subnota | La subnota es el detalle de la nota |
+| `dim_producto` | Plazo, motivo y tipo de solicitud | Describen el préstamo que se pidió |
+| `dim_perfil_cliente` | Antigüedad laboral, vivienda y verificación de ingreso | Describen a quien lo pidió |
+| `dim_situacion` | Estado del préstamo, resultado y acuerdo | Describen cómo va o cómo terminó |
+
+- **Campos agrupados por tema.** Una dimensión por cada campo obligaría a hacer más
+  joins sin agregar información.
+- **Montos, tasas e ingresos van en las tablas de hechos**, porque se suman o se
+  promedian.
+- **Un préstamo sin capital pendiente cuenta como pagado**, aunque la fuente lo
+  muestre al día o atrasado. Los dados por perdidos siguen como perdidos.
+- **La población es la del Censo 2010 de EE. UU.** Permite comparar préstamos por
+  habitante, porque los estados más poblados suelen tener más préstamos.
 
 ## Limitaciones
 
 - No se puede saber si una persona rechazada fue aprobada después.
 - La fecha de aprobados es la del préstamo y la de rechazados es la de la
   solicitud, así que el porcentaje de aprobación mensual es aproximado.
-
+- La antigüedad laboral llega hasta "10 años o más", así que su promedio es menor que
+  el real.
+- La población es de un solo año, 2010, aunque los préstamos van de 2007 a 2018.
