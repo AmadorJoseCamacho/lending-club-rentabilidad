@@ -75,3 +75,6 @@
   con un `join` multiplicaría las filas.
 - A la fecha de corte faltan por devolver 9.510 millones de dólares. El 4% ya tiene
   algún atraso.
+- El job ejecuta bronze, silver, gold y las validaciones. La primera corrida terminó bien
+  en 2 minutos y 27 segundos, sin duplicar filas.
+- Las validaciones usan `assert_true`, que hace fallar el job si los datos no cuadran.

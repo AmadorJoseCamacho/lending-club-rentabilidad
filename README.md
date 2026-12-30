@@ -1,7 +1,7 @@
 # ¿Es rentable prestar dinero? Análisis de préstamos de Lending Club
 
-> **Estado:** en construcción. Listos: bronze, análisis exploratorio, silver, gold y
-> capa semántica. Sigue: el job que actualiza los datos.
+> **Estado:** en construcción. Listos: bronze, análisis exploratorio, silver, gold,
+> capa semántica y job. Sigue: el tablero.
 
 ## El encargo
 
@@ -95,6 +95,15 @@ Dos tablas de hechos que comparten las dimensiones de fecha y ubicación:
 
 - **Las vistas entregan cantidades y sumas, no porcentajes.** Los porcentajes se calculan
   al final, para que sean correctos con cualquier filtro.
+
+## Job
+
+`bronze → silver → gold → validaciones`
+
+- Cada tarea parte solo si la anterior terminó bien. Todo demora unos 2 minutos y medio.
+- **La última tarea comprueba los datos:** préstamos sin repetir, totales iguales entre
+  silver y gold, y filas con todas sus dimensiones. Si algo no cuadra, el job falla.
+- **No tiene horario**, porque la fuente es estática. Se ejecuta a mano.
 
 ## Limitaciones
 
