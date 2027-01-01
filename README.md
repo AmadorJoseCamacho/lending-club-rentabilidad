@@ -27,16 +27,17 @@ pagan compensa lo que se pierde con los que no?
 
 ## La fuente
 
-- Origen: Kaggle, https://www.kaggle.com/datasets/wordsforthewise/lending-club
+- Préstamos y rechazos: Kaggle, https://www.kaggle.com/datasets/wordsforthewise/lending-club
+- Índice de precios: FRED, https://fred.stlouisfed.org/series/CPIAUCNS
 - Periodo: préstamos de junio de 2007 a diciembre de 2018 y solicitudes rechazadas
   de mayo de 2007 a diciembre de 2018. Los pagos llegan hasta marzo de 2019.
-| CPIAUCNS.csv | Índice de precios mensual de EE. UU., de [FRED](https://fred.stlouisfed.org/series/CPIAUCNS) | 2 | 3 KB |
 - Datos estáticos: no se actualizan.
 
 | Archivo | Contenido | Columnas | Peso |
 |---|---|---|---|
 | accepted_2007_to_2018Q4.csv.gz | Préstamos aprobados | 151 | 393 MB |
 | rejected_2007_to_2018Q4.csv.gz | Solicitudes rechazadas | 9 | 255 MB |
+| CPIAUCNS.csv | Índice de precios mensual de EE. UU., de 2007 a 2019 | 2 | 3 KB |
 
 - Aprobados y rechazados no comparten un ID, así que no se pueden unir fila a fila.
 - Sí comparten fecha, estado y monto. La antigüedad laboral también está en ambos,
@@ -57,8 +58,8 @@ pagan compensa lo que se pierde con los que no?
   fuente no trae un ID. Solo agrega lo que falta, aunque llegue atrasado.
 - **Índice de precios:** `copy into` en bronze e `insert overwrite` en silver y gold,
   porque son 156 filas y se recalculan completas.
-- **Liquid clustering por fecha** en las dos tablas de hechos. Con menos de 100 MB cada
-  una casi no cambia la velocidad: queda preparado para cuando crezcan.
+- **Liquid clustering por fecha** en `fact_prestamos` y `fact_rechazos`. Con menos de
+  100 MB cada una casi no cambia la velocidad: queda preparado para cuando crezcan.
 - **Semántica:** vistas, que no guardan datos y siempre muestran lo último de gold. Los
   resúmenes se calculan en unos 3 segundos, así que no hizo falta materializarlos.
 
@@ -73,8 +74,8 @@ solo la fecha:
 
 | Dimensión | Contenido | Por qué |
 |---|---|---|
-| `dim_fecha` | Año, trimestre y mes | La comparten las dos tablas de hechos |
-| `dim_ubicacion` | Estado, región y población | La comparten las dos tablas de hechos |
+| `dim_fecha` | Año, trimestre y mes | La comparten las tres tablas de hechos |
+| `dim_ubicacion` | Estado, región y población | La comparten préstamos y rechazos |
 | `dim_riesgo` | Nota y subnota | La subnota es el detalle de la nota |
 | `dim_producto` | Plazo, motivo y tipo de solicitud | Describen el préstamo que se pidió |
 | `dim_perfil_cliente` | Antigüedad laboral, vivienda y verificación de ingreso | Describen a quien lo pidió |
@@ -113,7 +114,8 @@ solo la fecha:
 
 - Cada tarea parte solo si la anterior terminó bien. Todo demora unos 2 minutos y medio.
 - **La última tarea comprueba los datos:** préstamos sin repetir, totales iguales entre
-  silver y gold, y filas con todas sus dimensiones. Si algo no cuadra, el job falla.
+  silver y gold, filas con todas sus dimensiones y préstamos con su inflación. Si algo
+  no cuadra, el job falla.
 - **No tiene horario**, porque la fuente es estática. Se ejecuta a mano.
 
 ## Limitaciones
