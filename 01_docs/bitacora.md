@@ -78,3 +78,12 @@
 - El job ejecuta bronze, silver, gold y las validaciones. La primera corrida terminó bien
   en 2 minutos y 27 segundos, sin duplicar filas.
 - Las validaciones usan `assert_true`, que hace fallar el job si los datos no cuadran.
+
+## 2026-12-30
+
+- La rentabilidad pasa a medirse solo con préstamos que ya cumplieron su plazo. Con todos
+  los terminados daba 2,6%; con la comparación justa es 9,0%.
+- Se agrega el índice de precios de EE. UU. para saber si la ganancia supera la inflación.
+  Descontada, queda en 5,8%.
+- Cada préstamo se compara con la inflación de su propio periodo, desde la entrega hasta el
+  último pago.

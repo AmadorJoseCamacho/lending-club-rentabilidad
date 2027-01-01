@@ -30,6 +30,7 @@ pagan compensa lo que se pierde con los que no?
 - Origen: Kaggle, https://www.kaggle.com/datasets/wordsforthewise/lending-club
 - Periodo: préstamos de junio de 2007 a diciembre de 2018 y solicitudes rechazadas
   de mayo de 2007 a diciembre de 2018. Los pagos llegan hasta marzo de 2019.
+| CPIAUCNS.csv | Índice de precios mensual de EE. UU., de [FRED](https://fred.stlouisfed.org/series/CPIAUCNS) | 2 | 3 KB |
 - Datos estáticos: no se actualizan.
 
 | Archivo | Contenido | Columnas | Peso |
@@ -37,7 +38,7 @@ pagan compensa lo que se pierde con los que no?
 | accepted_2007_to_2018Q4.csv.gz | Préstamos aprobados | 151 | 393 MB |
 | rejected_2007_to_2018Q4.csv.gz | Solicitudes rechazadas | 9 | 255 MB |
 
-- Los dos archivos no comparten un ID, así que no se pueden unir fila a fila.
+- Aprobados y rechazados no comparten un ID, así que no se pueden unir fila a fila.
 - Sí comparten fecha, estado y monto. La antigüedad laboral también está en ambos,
   pero en rechazados no es confiable.
 
@@ -54,6 +55,8 @@ pagan compensa lo que se pierde con los que no?
   tiempo, así que se actualiza si ya existe.
 - **Gold, `fact_rechazos`:** `merge into` por fecha, ubicación, monto y dti, porque la
   fuente no trae un ID. Solo agrega lo que falta, aunque llegue atrasado.
+- **Índice de precios:** `copy into` en bronze e `insert overwrite` en silver y gold,
+  porque son 156 filas y se recalculan completas.
 - **Liquid clustering por fecha** en las dos tablas de hechos. Con menos de 100 MB cada
   una casi no cambia la velocidad: queda preparado para cuando crezcan.
 - **Semántica:** vistas, que no guardan datos y siempre muestran lo último de gold. Los
@@ -61,10 +64,12 @@ pagan compensa lo que se pierde con los que no?
 
 ## Modelo de datos
 
-Dos tablas de hechos que comparten las dimensiones de fecha y ubicación:
+Tres tablas de hechos. Las dos primeras comparten fecha y ubicación, y la tercera usa
+solo la fecha:
 
 - `fact_prestamos`: una fila por préstamo aprobado.
 - `fact_rechazos`: una fila por solicitud rechazada.
+- `fact_ipc`: una fila por mes, con el índice de precios.
 
 | Dimensión | Contenido | Por qué |
 |---|---|---|
@@ -89,12 +94,18 @@ Dos tablas de hechos que comparten las dimensiones de fecha y ubicación:
 | Vista | Una fila por | Responde |
 |---|---|---|
 | `v_prestamos` | Préstamo | Es la base de las dos siguientes y permite ver el detalle |
-| `v_rentabilidad` | Mes, nota, motivo y rango de ingreso | Preguntas 1 a 6 |
+| `v_rentabilidad` | Mes, plazo, nota, motivo y rango de ingreso | Preguntas 1 a 6 |
 | `v_cartera_vigente` | Mes, nota y situación de pago | Pregunta 7 |
 | `v_aprobacion` | Mes y estado | Pregunta 8 |
 
 - **Las vistas entregan cantidades y sumas, no porcentajes.** Los porcentajes se calculan
   al final, para que sean correctos con cualquier filtro.
+- **La rentabilidad se mide con préstamos de plazo cumplido.** Son 785.915, y el 99,3%
+  ya terminó. Los más recientes dan una idea falsa: solo han terminado los que fallaron
+  pronto o se pagaron antes de tiempo.
+- **La ganancia real descuenta la inflación** entre el mes de entrega y el del último
+  pago. Es una medida exigente, porque supone que todo el dinero vuelve al final, cuando
+  vuelve un poco cada mes.
 
 ## Job
 
@@ -113,6 +124,5 @@ Dos tablas de hechos que comparten las dimensiones de fecha y ubicación:
 - La antigüedad laboral llega hasta "10 años o más", así que su promedio es menor que
   el real.
 - La población es de un solo año, 2010, aunque los préstamos van de 2007 a 2018.
-- Los préstamos de 2015 a 2018 no se pueden comparar con los anteriores, porque muchos
-  siguen vigentes: de los de 2018 terminó solo el 11,6%. Los que ya terminaron fallaron
-  pronto o se pagaron antes de tiempo, y por eso su ganancia se ve más baja.
+- La ganancia no descuenta los gastos de operar la plataforma, que la fuente no informa.
+- La rentabilidad de los préstamos que aún no cumplen su plazo no se conoce todavía.
