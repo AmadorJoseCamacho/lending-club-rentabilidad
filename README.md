@@ -38,7 +38,7 @@ monto prestado, y la real descuenta la inflación.
    meses todas las notas ganaron, entre 8,6% y 15,9% real.
 4. **A mayor ingreso del cliente, mayor ganancia:** de 3,7% real en el rango más bajo a
    6,7% en el más alto. 8 de cada 10 piden para pagar otras deudas, y dejan cerca de 6%.
-5. **El mejor año fue 2013, con 11,3% real, y el peor 2007, con −5,4%.**
+5. **El mejor año fue 2013, con 11,3% real, y el peor 2007, con −5,3%.**
 6. **Quedaban 9.510 millones de dólares por cobrar** en marzo de 2019. El 3,8% de esos
    préstamos tenía algún atraso.
 7. **Se aprobó el 7,6% de las solicitudes.** Por estado va de 4,4% en Misisipi a 9,9% en
