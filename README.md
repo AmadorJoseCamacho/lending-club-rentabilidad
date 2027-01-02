@@ -66,6 +66,35 @@ no devueltos.
 - Sí comparten fecha, estado y monto. La antigüedad laboral también está en ambos,
   pero en rechazados no es confiable.
 
+## Arquitectura
+
+Todo corre en Databricks, salvo el tablero.
+
+```mermaid
+flowchart TB
+    K["<b>Kaggle</b><br/>préstamos y rechazos"] --> L
+    F["<b>FRED</b><br/>índice de precios"] --> L
+    L["<b>Landing</b><br/>archivos originales"] --> JOB
+    subgraph JOB["Job"]
+        direction LR
+        B["<b>Bronze</b><br/>datos sin cambios"] --> S["<b>Silver</b><br/>datos limpios"]
+        S --> G["<b>Gold</b><br/>hechos y dimensiones"]
+        G --> C["<b>Validaciones</b><br/>falla si no cuadra"]
+    end
+    JOB -- "lee de gold" --> V["<b>Semántica</b><br/>4 vistas"]
+    V -. "copia de los resúmenes" .-> T["<b>Tablero</b><br/>GitHub Pages"]
+
+    classDef fuente fill:#eceff3,stroke:#8a94a3,color:#1b2430
+    classDef capa fill:#d6e6fa,stroke:#2f6fc0,color:#12263f
+    classDef control fill:#fdebc8,stroke:#b9770e,color:#3d2a05
+    classDef salida fill:#d5efdf,stroke:#2b8a57,color:#10331f
+    class K,F,L fuente
+    class B,S,G,V capa
+    class C control
+    class T salida
+    style JOB fill:none,stroke:#8a94a3
+```
+
 ## Decisiones de carga
 
 - **Bronze:** `copy into`, que carga solo los archivos nuevos.
@@ -94,6 +123,26 @@ solo la fecha:
 - `fact_prestamos`: una fila por préstamo aprobado.
 - `fact_rechazos`: una fila por solicitud rechazada.
 - `fact_ipc`: una fila por mes, con el índice de precios.
+
+```mermaid
+flowchart LR
+    R["dim_riesgo"] --- P
+    PR["dim_producto"] --- P
+    PC["dim_perfil_cliente"] --- P
+    SI["dim_situacion"] --- P
+    P["<b>fact_prestamos</b><br/>una fila por préstamo"] --- U["dim_ubicacion"]
+    P --- D["dim_fecha"]
+    U --- X["<b>fact_rechazos</b><br/>una fila por rechazo"]
+    D --- X
+    D --- I["<b>fact_ipc</b><br/>una fila por mes"]
+
+    classDef hecho fill:#d6e6fa,stroke:#2f6fc0,color:#12263f
+    classDef dimension fill:#eceff3,stroke:#8a94a3,color:#1b2430
+    class P,X,I hecho
+    class R,PR,PC,SI,U,D dimension
+```
+
+En azul, las tablas de hechos. En gris, las dimensiones.
 
 | Dimensión | Contenido | Por qué |
 |---|---|---|
