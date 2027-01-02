@@ -51,6 +51,11 @@ h1{font-size:18px;font-weight:650;padding:13px 0}
 .tarjeta[hidden],.dos[hidden]{display:none}
 #g-perfil>p{font-size:13.5px;color:var(--tinta2);margin:2px 0 4px}
 #g-perfil th{white-space:normal;vertical-align:bottom}
+@media (min-width:861px){
+  #g-perfil{align-self:start;max-height:100%}
+  #g-perfil .graf{flex:0 1 auto;overflow:auto}
+  #g-perfil .tabla{height:auto;overflow:visible}
+}
 @media (min-width:861px) and (max-width:1100px){
   #p-riesgo.conperfil{grid-template-rows:auto auto minmax(0,1fr)}
   #p-riesgo.conperfil #d-riesgo{display:none}
