@@ -1,7 +1,9 @@
 # ¿Es rentable prestar dinero? Análisis de préstamos de Lending Club
 
-> **Estado:** en construcción. Listos: bronze, análisis exploratorio, silver, gold,
-> capa semántica y job. Sigue: el tablero.
+**[Ver el tablero](https://amadorjosecamacho.github.io/lending-club-rentabilidad/)**
+
+**Respuesta corta:** sí. De cada 100 dólares prestados quedaron 9 de ganancia, y 5,8
+después de descontar la inflación.
 
 ## El encargo
 
@@ -16,14 +18,35 @@ pagan compensa lo que se pierde con los que no?
 1. ¿Qué porcentaje de los préstamos se paga por completo?
 2. ¿Cuánto se gana con un préstamo que se paga y cuánto se pierde con uno
    que falla?
-3. ¿Cuántos préstamos buenos se necesitan para cubrir uno malo?
-4. ¿Qué notas de riesgo dejan ganancia y cuáles pérdida?
-5. ¿Qué clientes son más rentables, según ingreso y motivo del préstamo?
-6. ¿Los préstamos de qué años rindieron mejor y peor?
-7. ¿Cuánta plata sigue en riesgo a la fecha de corte?
-8. ¿Cómo cambia el porcentaje de aprobación por mes y por estado?
+3. ¿Qué notas de riesgo dejan ganancia y cuáles pérdida?
+4. ¿Qué clientes son más rentables, según ingreso y motivo del préstamo?
+5. ¿Los préstamos de qué años rindieron mejor y peor?
+6. ¿Cuánta plata sigue en riesgo a la fecha de corte?
+7. ¿Cómo cambia el porcentaje de aprobación por mes y por estado?
 
 **Quién lo usaría:** los inversionistas y el área de riesgo.
+
+## Resultados
+
+Salen de 780.645 préstamos que cumplieron su plazo y terminaron. La ganancia es sobre el
+monto prestado, y la real descuenta la inflación.
+
+1. **El 84,8% se pagó por completo.** El 15,2% restante, no.
+2. **Un préstamo pagado dejó 2.296 dólares en promedio; uno no pagado costó 4.984.**
+   Aun así alcanza, porque son muchos más los que se pagan.
+3. **A 36 meses, la nota B es la que más ganó: 5,3% real. La G perdió: −3,2%.** A 60
+   meses todas las notas ganaron, entre 8,6% y 15,9% real.
+4. **A mayor ingreso del cliente, mayor ganancia:** de 3,7% real en el rango más bajo a
+   6,7% en el más alto. 8 de cada 10 piden para pagar otras deudas, y dejan cerca de 6%.
+5. **El mejor año fue 2013, con 11,3% real, y el peor 2007, con −5,4%.**
+6. **Quedaban 9.510 millones de dólares por cobrar** en marzo de 2019. El 3,8% de esos
+   préstamos tenía algún atraso.
+7. **Se aprobó el 7,6% de las solicitudes.** Por estado va de 4,4% en Misisipi a 9,9% en
+   Minnesota.
+
+**Qué haría:** prestar repartido en muchos préstamos, evitar la nota G a 36 meses,
+considerar los 60 meses e investigar por qué se recuperan solo 10,7 de cada 100 dólares
+no devueltos.
 
 ## La fuente
 
@@ -95,9 +118,9 @@ solo la fecha:
 | Vista | Una fila por | Responde |
 |---|---|---|
 | `v_prestamos` | Préstamo | Es la base de las dos siguientes y permite ver el detalle |
-| `v_rentabilidad` | Mes, plazo, nota, motivo y rango de ingreso | Preguntas 1 a 6 |
-| `v_cartera_vigente` | Mes, nota y situación de pago | Pregunta 7 |
-| `v_aprobacion` | Mes y estado | Pregunta 8 |
+| `v_rentabilidad` | Mes, plazo, nota, motivo y rango de ingreso | Preguntas 1 a 5 |
+| `v_cartera_vigente` | Mes, nota y situación de pago | Pregunta 6 |
+| `v_aprobacion` | Mes y estado | Pregunta 7 |
 
 - **Las vistas entregan cantidades y sumas, no porcentajes.** Los porcentajes se calculan
   al final, para que sean correctos con cualquier filtro.
@@ -117,6 +140,13 @@ solo la fecha:
   silver y gold, filas con todas sus dimensiones y préstamos con su inflación. Si algo
   no cuadra, el job falla.
 - **No tiene horario**, porque la fuente es estática. Se ejecuta a mano.
+
+## Tablero
+
+Hecho en HTML con Claude. Las preguntas y la historia que cuenta son mías.
+
+Se publica con GitHub Pages desde `docs/index.html`. Lleva los datos ya resumidos dentro
+del archivo, porque la fuente no cambia.
 
 ## Limitaciones
 

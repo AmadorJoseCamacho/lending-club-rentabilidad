@@ -87,3 +87,12 @@
   Descontada, queda en 5,8%.
 - Cada préstamo se compara con la inflación de su propio periodo, desde la entrega hasta el
   último pago.
+
+## 2027-01-01
+
+- El tablero se publica con GitHub Pages: es gratis y no necesita servidor.
+- Los grupos se comparan por ganancia real y siempre junto a la cantidad de préstamos,
+  porque un grupo chico puede mostrar un porcentaje alto.
+- Se descartó simular una garantía: la fuente no trae datos para respaldarla.
+- Se quita la pregunta de cuántos préstamos buenos cubren uno malo. La ganancia total ya
+  responde si alcanza.
